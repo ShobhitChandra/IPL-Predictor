@@ -1,0 +1,202 @@
+<% layout('layout/boilerplate') %>
+
+<% const is2nd    = prediction.innings === 2; %>
+<% const inLabel  = is2nd ? '2nd Innings' : '1st Innings'; %>
+<% const headLabel = is2nd ? 'Chase forecast' : 'First-innings score forecast'; %>
+
+<section class="prediction-page" aria-labelledby="report-title">
+    <a class="back-link" href="/matches">← Back to match center</a>
+
+    <div class="report-heading">
+        <div>
+            <div class="eyebrow eyebrow-dark">
+                <span class="eyebrow-dot"></span> MODEL ANALYSIS · <%= inLabel.toUpperCase() %>
+            </div>
+            <h1 id="report-title"><%= headLabel %></h1>
+            <p>
+                <%= prediction.bat_team %> vs <%= prediction.bowl_team %>
+                <span>·</span> <%= prediction.venue %>
+                <% if (is2nd && prediction.target) { %>
+                    <span>·</span> Target: <strong><%= prediction.target %></strong>
+                <% } %>
+            </p>
+        </div>
+        <span class="innings-tag"><%= inLabel.toUpperCase() %></span>
+    </div>
+
+    <div class="report-grid">
+
+        <%# ── Score result panel ── %>
+        <section class="report-result">
+            <div class="result-topline">
+                <span>MODEL-GENERATED ESTIMATE</span>
+                <span><%= inLabel.toUpperCase() %></span>
+            </div>
+
+            <div class="result-score">
+                <%= prediction.low %><span>–</span><%= prediction.high %>
+            </div>
+
+            <p class="result-description">
+                Estimated final total from the match state at <%= prediction.overs %> overs.
+                Prediction floor is set to the current score (<%= prediction.runs %>) — the forecast never goes below what is already on the board.
+            </p>
+
+            <div style="margin-top:20px; padding-top:14px; border-top:1px solid rgb(255 255 255 / 12%); display:flex; gap:24px; flex-wrap:wrap;">
+                <div>
+                    <div style="color:#a9b5bf; font-size:8px; letter-spacing:.13em; font-weight:700;">POINT ESTIMATE</div>
+                    <div style="color:var(--lime); font-family:'Space Grotesk',sans-serif; font-size:28px; letter-spacing:-.06em; margin-top:4px;">
+                        <%= prediction.score %>
+                    </div>
+                </div>
+
+                <% if (is2nd && prediction.target) { %>
+                    <div>
+                        <div style="color:#a9b5bf; font-size:8px; letter-spacing:.13em; font-weight:700;">RUNS NEEDED</div>
+                        <div style="color:#fff; font-family:'Space Grotesk',sans-serif; font-size:28px; letter-spacing:-.06em; margin-top:4px;">
+                            <%= prediction.runsNeeded %>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="color:#a9b5bf; font-size:8px; letter-spacing:.13em; font-weight:700;">REQ. RUN RATE</div>
+                        <div style="color:#fff; font-family:'Space Grotesk',sans-serif; font-size:28px; letter-spacing:-.06em; margin-top:4px;">
+                            <%= prediction.rrr %>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+
+            <% if (is2nd && prediction.verdict) { %>
+                <%
+                    const isWin     = prediction.verdict === 'On track to win' || prediction.verdict === 'Target already reached';
+                    const verdictColor = isWin ? 'var(--lime)' : '#f4a261';
+                %>
+                <div style="margin-top:16px; padding:12px 15px; border-radius:6px;
+                            background: <%= isWin ? 'rgb(201 243 106 / 10%)' : 'rgb(244 162 97 / 10%)' %>;
+                            border: 1px solid <%= isWin ? 'rgb(201 243 106 / 30%)' : 'rgb(244 162 97 / 30%)' %>;">
+                    <span style="color:<%= verdictColor %>; font-size:11px; font-weight:700;">
+                        <%= prediction.verdict %>
+                    </span>
+                </div>
+            <% } %>
+
+            <div class="result-disclaimer" style="margin-top:14px;">
+                Predicted using Linear Regression trained on
+                <%= modelInfo.trainedOnRows.toLocaleString() %> rows
+                (last trained <%= new Date(modelInfo.lastTrainedAt).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) %>).
+                Retrains automatically every 500 new entries.
+            </div>
+        </section>
+
+        <%# ── Match state card ── %>
+        <section class="match-state-card">
+            <div class="report-card-heading">
+                <div>
+                    <span class="section-label">MATCH STATE USED</span>
+                    <h2>At the time of forecast</h2>
+                </div>
+                <span class="innings-tag"><%= inLabel.toUpperCase() %></span>
+            </div>
+
+            <div class="state-score">
+                <div>
+                    <span class="team-badge badge-blue">
+                        <%= prediction.bat_team.split(' ').map(w=>w[0]).join('').slice(0,3) %>
+                    </span>
+                    <strong><%= prediction.bat_team %></strong>
+                </div>
+                <strong class="state-runs">
+                    <%= prediction.runs %><span>/<%= prediction.wickets %></span>
+                </strong>
+                <span class="state-overs"><%= prediction.overs %> overs</span>
+            </div>
+
+            <div class="state-divider"></div>
+
+            <div class="state-metrics">
+                <div><span>Batting team</span><strong><%= prediction.bat_team %></strong></div>
+                <div><span>Bowling team</span><strong><%= prediction.bowl_team %></strong></div>
+                <div><span>Venue</span><strong><%= prediction.venue %></strong></div>
+                <div><span>Runs in previous 5 overs</span><strong><%= prediction.runs_last_5 %></strong></div>
+                <div><span>Wickets in previous 5 overs</span><strong><%= prediction.wickets_last_5 %></strong></div>
+                <div><span>Current run rate</span><strong><%= prediction.crr %></strong></div>
+                <% if (is2nd && prediction.target) { %>
+                    <div><span>Target</span><strong><%= prediction.target %></strong></div>
+                    <div><span>Required run rate</span><strong><%= prediction.rrr %></strong></div>
+                <% } %>
+            </div>
+        </section>
+
+    </div>
+
+    <%# ── Rating widget ── %>
+    <section class="rating-section" aria-labelledby="rating-title">
+        <div class="rating-inner">
+            <div>
+                <span class="section-label">RATE THIS PREDICTION</span>
+                <h2 id="rating-title">How accurate does this look?</h2>
+                <p>Rate 3 or above and this prediction will be saved to the match database.</p>
+            </div>
+
+            <form class="rating-form" id="ratingForm" action="/matches/rate" method="POST">
+                <input type="hidden" name="bat_team"        value="<%= prediction.bat_team %>">
+                <input type="hidden" name="bowl_team"       value="<%= prediction.bowl_team %>">
+                <input type="hidden" name="venue"           value="<%= prediction.venue %>">
+                <input type="hidden" name="runs"            value="<%= prediction.runs %>">
+                <input type="hidden" name="wickets"         value="<%= prediction.wickets %>">
+                <input type="hidden" name="overs"           value="<%= prediction.overs %>">
+                <input type="hidden" name="runs_last_5"     value="<%= prediction.runs_last_5 %>">
+                <input type="hidden" name="wickets_last_5"  value="<%= prediction.wickets_last_5 %>">
+                <input type="hidden" name="predicted_score" value="<%= prediction.score %>">
+                <input type="hidden" name="innings"         value="<%= prediction.innings %>">
+                <% if (is2nd && prediction.target) { %>
+                    <input type="hidden" name="target"      value="<%= prediction.target %>">
+                <% } %>
+                <input type="hidden" name="rating" id="ratingValue" value="">
+
+                <div class="star-group" role="radiogroup" aria-label="Rating">
+                    <% for(let i = 1; i <= 5; i++) { %>
+                        <button type="button" class="star-btn" data-val="<%= i %>"
+                                aria-label="<%= i %> star<%= i > 1 ? 's' : '' %>">★</button>
+                    <% } %>
+                </div>
+                <span class="rating-label" id="ratingLabel">Select a rating</span>
+
+                <button type="submit" class="button button-lime rating-submit" id="ratingSubmit" disabled>
+                    Submit rating <span aria-hidden="true">↗</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+</section>
+
+<script>
+(function () {
+    const stars  = document.querySelectorAll('.star-btn');
+    const hidden = document.getElementById('ratingValue');
+    const label  = document.getElementById('ratingLabel');
+    const submit = document.getElementById('ratingSubmit');
+    const labels = ['', 'Poor', 'Below average', 'Decent', 'Good', 'Excellent'];
+
+    function paint(val) {
+        stars.forEach(s => {
+            const v = parseInt(s.dataset.val, 10);
+            s.classList.toggle('active',  v <= val);
+            s.classList.toggle('passive', v >  val);
+        });
+        label.textContent = labels[val] || 'Select a rating';
+    }
+
+    stars.forEach(btn => {
+        const val = parseInt(btn.dataset.val, 10);
+        btn.addEventListener('mouseenter', () => paint(val));
+        btn.addEventListener('mouseleave', () => paint(parseInt(hidden.value, 10) || 0));
+        btn.addEventListener('click', () => {
+            hidden.value    = val;
+            submit.disabled = false;
+            paint(val);
+        });
+    });
+})();
+</script>

@@ -1,0 +1,106 @@
+<% layout('layout/boilerplate') %>
+
+<section class="hero-section" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> IPL MATCH ANALYSIS, POWERED BY ML</div>
+        <h1 id="hero-title">Let the model<br><span>read the game.</span></h1>
+        <p class="hero-description">Choose a match and our model analyses the innings in progress to estimate the score. No guesswork required.</p>
+        <div class="hero-actions">
+            <a class="button button-lime" href="/matches">Explore match center <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#how-it-works">How predictions work <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-proof">
+            <span class="proof-icon" aria-hidden="true">ML</span>
+            <p><strong>Model-generated forecast.</strong><br>Built from live innings data and IPL history.</p>
+        </div>
+    </div>
+
+    <div class="hero-visual" aria-label="Historical example of a model score forecast">
+        <div class="visual-orbit orbit-one"></div>
+        <div class="visual-orbit orbit-two"></div>
+        <div class="stadium-glow"></div>
+        <div class="hero-ball" aria-hidden="true"><span></span></div>
+        <div class="prediction-card">
+            <div class="card-topline">
+                <span class="card-label"><span class="live-dot"></span> MODEL OUTPUT</span>
+                <span class="demo-label">HISTORICAL EXAMPLE</span>
+            </div>
+            <div class="matchup">
+                <div class="team">
+                    <span class="team-badge badge-blue">MI</span>
+                    <span>Mumbai Indians</span>
+                </div>
+                <span class="versus">VS</span>
+                <div class="team">
+                    <span class="team-badge badge-yellow">KXIP</span>
+                    <span>Kings XI Punjab</span>
+                </div>
+            </div>
+            <div class="scoreline">
+                <div>
+                    <span class="score-caption">AT 14.1 OVERS</span>
+                    <strong>136<span>/4</span></strong>
+                </div>
+                <span class="overs">INNINGS 1 <small>MODEL INPUT</small></span>
+            </div>
+            <div class="prediction-meter">
+                <div class="meter-heading"><span>ESTIMATED FINAL TOTAL</span><strong>180–195</strong></div>
+                <div class="meter-track"><span></span></div>
+                <div class="meter-scale"><span>MODEL SCORE RANGE</span><span>ACTUAL: 186</span></div>
+            </div>
+            <div class="card-foot"><span>✓</span> Historical example from the project notebook</div>
+        </div>
+        <div class="visual-caption">THE MODEL ANALYSES. YOU SEE THE FORECAST.</div>
+    </div>
+    <a class="scroll-cue" href="#how-it-works" aria-label="Scroll to how predictions work"><span></span></a>
+</section>
+
+<section class="intro-strip" id="features">
+    <div class="intro-kicker">A CLEARER READ ON THE GAME</div>
+    <p>Match conditions in.<br><span>Model-generated score range out.</span></p>
+    <div class="intro-stats" aria-label="Model input features">
+        <div><strong>01</strong><span>Teams & innings</span></div>
+        <div><strong>02</strong><span>Runs & wickets</span></div>
+        <div><strong>03</strong><span>Recent five overs</span></div>
+    </div>
+</section>
+
+<section class="how-section" id="how-it-works">
+    <div class="section-heading">
+        <div class="eyebrow eyebrow-dark"><span class="eyebrow-dot"></span> HOW THE ANALYSIS WORKS</div>
+        <h2>Match data in.<br><span>Score forecast out.</span></h2>
+        <p>The current model estimates a first-innings final score from the state of the match.</p>
+    </div>
+    <div class="steps-grid">
+        <article class="step-card">
+            <span class="step-number">01</span>
+            <div class="step-icon icon-scout" aria-hidden="true">⌕</div>
+            <h3>Choose a match</h3>
+            <p>Open a fixture from the match center. Live schedules will appear once the data feed is connected.</p>
+            <span class="step-accent"></span>
+        </article>
+        <article class="step-card">
+            <span class="step-number">02</span>
+            <div class="step-icon icon-call" aria-hidden="true">▤</div>
+            <h3>The model reads the innings</h3>
+            <p>It uses the teams, overs, current runs and wickets, plus runs and wickets from the previous five overs.</p>
+            <span class="step-accent"></span>
+        </article>
+        <article class="step-card">
+            <span class="step-number">03</span>
+            <div class="step-icon icon-share" aria-hidden="true">↗</div>
+            <h3>Review the score range</h3>
+            <p>See the model’s estimated first-innings total. Winner and second-innings forecasts need additional models.</p>
+            <span class="step-accent"></span>
+        </article>
+    </div>
+</section>
+
+<section class="play-cta" id="play">
+    <div class="cta-orb" aria-hidden="true"></div>
+    <div class="eyebrow"><span class="eyebrow-dot"></span> START WITH A MATCH</div>
+    <h2>See the match<br>through the model.</h2>
+    <p>Explore the match center to view the historical model example. Live fixtures will be added in the next integration step.</p>
+    <a class="button button-dark" href="/matches">Open match center <span aria-hidden="true">↗</span></a>
+    <span class="cta-footnote">Forecasts are estimates, not guaranteed outcomes.</span>
+</section>

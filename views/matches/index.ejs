@@ -1,0 +1,251 @@
+<% layout('layout/boilerplate') %>
+
+<section class="matches-page" aria-labelledby="matches-title">
+
+    <div class="matches-heading">
+        <div>
+            <div class="eyebrow eyebrow-dark"><span class="eyebrow-dot"></span> MATCH CENTER</div>
+            <h1 id="matches-title">Enter match state.<br><span>Get the forecast.</span></h1>
+            <p>Fill in the current innings details and the model will estimate the final score.</p>
+        </div>
+        <div class="model-status-pill">
+            <% if (modelInfo.ready) { %>
+                <span class="ms-dot ms-dot-on"></span>
+                <div>
+                    <strong>Model ready</strong>
+                    <span>Trained on <%= modelInfo.trainedOnRows.toLocaleString() %> rows · retrains at <%= modelInfo.retrainAt.toLocaleString() %></span>
+                </div>
+            <% } else { %>
+                <span class="ms-dot ms-dot-off"></span>
+                <div>
+                    <strong>Model training…</strong>
+                    <span>Prediction will be available shortly</span>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <form class="predict-form" action="/matches/predict" method="POST" novalidate>
+
+        <%# ── Innings toggle ── %>
+        <div class="pf-section pf-innings-toggle-wrap">
+            <span class="pf-section-label">SELECT INNINGS</span>
+            <div class="innings-toggle" role="group" aria-label="Innings">
+                <input type="radio" name="innings" id="inn1" value="1" checked>
+                <label for="inn1" class="inn-btn">
+                    <span class="inn-num">1st</span>
+                    <span class="inn-label">First innings</span>
+                    <span class="inn-desc">Batting team has not yet finished. Predict the final total.</span>
+                </label>
+                <input type="radio" name="innings" id="inn2" value="2">
+                <label for="inn2" class="inn-btn">
+                    <span class="inn-num">2nd</span>
+                    <span class="inn-label">Second innings</span>
+                    <span class="inn-desc">Chasing team is at bat. Predict final score and chase outcome.</span>
+                </label>
+            </div>
+        </div>
+
+        <%# ── Teams & venue ── %>
+        <div class="pf-section">
+            <span class="pf-section-label">TEAMS &amp; VENUE</span>
+            <div class="pf-row pf-row-3">
+
+                <div class="pf-field">
+                    <label for="bat_team">Batting team</label>
+                    <div class="pf-select-wrap">
+                        <select id="bat_team" name="bat_team" required>
+                            <option value="" disabled selected>Select team</option>
+                            <option>Chennai Super Kings</option>
+                            <option>Delhi Capitals</option>
+                            <option>Gujarat Titans</option>
+                            <option>Kolkata Knight Riders</option>
+                            <option>Lucknow Super Giants</option>
+                            <option>Mumbai Indians</option>
+                            <option>Punjab Kings</option>
+                            <option>Rajasthan Royals</option>
+                            <option>Royal Challengers Bangalore</option>
+                            <option>Sunrisers Hyderabad</option>
+                        </select>
+                        <span class="pf-select-arrow">↓</span>
+                    </div>
+                </div>
+
+                <div class="pf-field">
+                    <label for="bowl_team">Bowling team</label>
+                    <div class="pf-select-wrap">
+                        <select id="bowl_team" name="bowl_team" required>
+                            <option value="" disabled selected>Select team</option>
+                            <option>Chennai Super Kings</option>
+                            <option>Delhi Capitals</option>
+                            <option>Gujarat Titans</option>
+                            <option>Kolkata Knight Riders</option>
+                            <option>Lucknow Super Giants</option>
+                            <option>Mumbai Indians</option>
+                            <option>Punjab Kings</option>
+                            <option>Rajasthan Royals</option>
+                            <option>Royal Challengers Bangalore</option>
+                            <option>Sunrisers Hyderabad</option>
+                        </select>
+                        <span class="pf-select-arrow">↓</span>
+                    </div>
+                </div>
+
+                <div class="pf-field">
+                    <label for="venue">Venue</label>
+                    <div class="pf-select-wrap">
+                        <select id="venue" name="venue" required>
+                            <option value="" disabled selected>Select venue</option>
+                            <option>Eden Gardens</option>
+                            <option>M Chinnaswamy Stadium</option>
+                            <option>MA Chidambaram Stadium</option>
+                            <option>Punjab Cricket Association Stadium, Mohali</option>
+                            <option>Rajiv Gandhi International Stadium</option>
+                            <option>Sawai Mansingh Stadium</option>
+                            <option>Wankhede Stadium</option>
+                            <option>Arun Jaitley Stadium</option>
+                            <option>Narendra Modi Stadium</option>
+                            <option>Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium</option>
+                        </select>
+                        <span class="pf-select-arrow">↓</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <%# ── 2nd innings: target (shown only when inn2 selected) ── %>
+        <div class="pf-section" id="targetSection" style="display:none;">
+            <span class="pf-section-label">CHASE TARGET</span>
+            <div class="pf-row" style="max-width:280px;">
+                <div class="pf-field">
+                    <label for="target">Target to chase</label>
+                    <input type="number" id="target" name="target" min="1" max="400" placeholder="e.g. 185">
+                    <span class="pf-hint">First innings total set by the opposition</span>
+                </div>
+            </div>
+        </div>
+
+        <%# ── Current innings state ── %>
+        <div class="pf-section">
+            <span class="pf-section-label">CURRENT INNINGS STATE</span>
+            <div class="pf-row pf-row-3">
+
+                <div class="pf-field">
+                    <label for="runs">Runs scored</label>
+                    <input type="number" id="runs" name="runs" min="0" max="400" placeholder="e.g. 136" required>
+                    <span class="pf-hint">Total runs at current point</span>
+                </div>
+
+                <div class="pf-field">
+                    <label for="wickets">Wickets fallen</label>
+                    <input type="number" id="wickets" name="wickets" min="0" max="9" placeholder="e.g. 4" required>
+                    <span class="pf-hint">0 – 9</span>
+                </div>
+
+                <div class="pf-field">
+                    <label for="overs">Overs completed</label>
+                    <input type="number" id="overs" name="overs" min="5" max="19.6" step="0.1" placeholder="e.g. 14.1" required>
+                    <span class="pf-hint">Min 5 overs for a valid prediction</span>
+                </div>
+
+            </div>
+        </div>
+
+        <%# ── Last 5 overs ── %>
+        <div class="pf-section">
+            <span class="pf-section-label">LAST 5 OVERS</span>
+            <div class="pf-row pf-row-2">
+
+                <div class="pf-field">
+                    <label for="runs_last_5">Runs in last 5 overs</label>
+                    <input type="number" id="runs_last_5" name="runs_last_5" min="0" max="120" placeholder="e.g. 50" required>
+                    <span class="pf-hint">Runs scored in the previous 5 overs</span>
+                </div>
+
+                <div class="pf-field">
+                    <label for="wickets_last_5">Wickets in last 5 overs</label>
+                    <input type="number" id="wickets_last_5" name="wickets_last_5" min="0" max="5" placeholder="e.g. 1" required>
+                    <span class="pf-hint">Wickets fallen in the previous 5 overs</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="pf-error" class="pf-error-banner" hidden>
+            <span>⚠</span> <span id="pf-error-msg">Please fix the errors above.</span>
+        </div>
+
+        <div class="pf-actions">
+            <button type="submit" class="button button-lime pf-submit">
+                Run prediction <span aria-hidden="true">↗</span>
+            </button>
+            <span class="pf-disclaimer">Linear Regression model — trained on <%= modelInfo.trainedOnRows.toLocaleString() %> IPL delivery records.</span>
+        </div>
+
+    </form>
+
+</section>
+
+<script>
+(function () {
+    const inn1        = document.getElementById('inn1');
+    const inn2        = document.getElementById('inn2');
+    const targetSec   = document.getElementById('targetSection');
+    const targetInput = document.getElementById('target');
+    const form        = document.querySelector('.predict-form');
+    const batSel      = document.getElementById('bat_team');
+    const bwlSel      = document.getElementById('bowl_team');
+    const errBox      = document.getElementById('pf-error');
+    const errMsg      = document.getElementById('pf-error-msg');
+
+    function toggleTarget() {
+        const is2nd = inn2.checked;
+        targetSec.style.display  = is2nd ? '' : 'none';
+        targetInput.required     = is2nd;
+        targetInput.disabled     = !is2nd;
+    }
+
+    inn1.addEventListener('change', toggleTarget);
+    inn2.addEventListener('change', toggleTarget);
+    toggleTarget(); // init
+
+    form.addEventListener('submit', function (e) {
+        const errors = [];
+
+        if (!batSel.value) errors.push('Select a batting team.');
+        if (!bwlSel.value) errors.push('Select a bowling team.');
+        if (batSel.value && bwlSel.value && batSel.value === bwlSel.value)
+            errors.push('Batting and bowling teams must be different.');
+
+        const overs = parseFloat(document.getElementById('overs').value);
+        if (isNaN(overs) || overs < 5) errors.push('Minimum 5 overs are required for a prediction.');
+
+        const wickets = parseInt(document.getElementById('wickets').value, 10);
+        if (!isNaN(wickets) && (wickets < 0 || wickets > 9)) errors.push('Wickets must be between 0 and 9.');
+
+        if (inn2.checked) {
+            const tgt  = parseInt(targetInput.value, 10);
+            const runs = parseInt(document.getElementById('runs').value, 10);
+            if (isNaN(tgt) || tgt <= 0) errors.push('Enter a valid target for the 2nd innings.');
+            else if (!isNaN(runs) && tgt <= runs) errors.push('Target must be greater than current runs.');
+        }
+
+        if (errors.length) {
+            e.preventDefault();
+            errMsg.textContent = errors.join(' ');
+            errBox.hidden = false;
+            errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    });
+
+    [batSel, bwlSel].forEach(sel => sel.addEventListener('change', () => {
+        if (batSel.value && bwlSel.value && batSel.value === bwlSel.value) {
+            errMsg.textContent = 'Batting and bowling teams must be different.';
+            errBox.hidden = false;
+        } else {
+            errBox.hidden = true;
+        }
+    }));
+})();
+</script>

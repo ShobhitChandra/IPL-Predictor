@@ -1,0 +1,32 @@
+<% layout('layout/boilerplate') %>
+
+<section class="auth-page" aria-labelledby="auth-title">
+    <div class="auth-aside">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> IPL PREDICTOR</div>
+        <h1>Follow the<br>match with<br><span>more insight.</span></h1>
+        <p>Create an account to explore match analysis and first-innings score forecasts.</p>
+        <div class="auth-aside-note"><span>01</span> Select a match. The model does the analysis.</div>
+    </div>
+    <div class="auth-card">
+        <span class="auth-kicker">GET STARTED</span>
+        <h2 id="auth-title">Create account</h2>
+        <p class="auth-intro">A few details and you’re ready to follow the match.</p>
+        <form action="/signup" method="post" class="auth-form">
+            <div class="auth-field">
+                <label for="email">Email address</label>
+                <input type="email" name="user[email]" placeholder="you@example.com" id="email" autocomplete="email" required>
+            </div>
+            <div class="auth-field">
+                <label for="username">Username</label>
+                <input type="text" name="user[username]" placeholder="Choose a username" id="username" autocomplete="username" required>
+            </div>
+            <div class="auth-field">
+                <label for="password">Password</label>
+                <input type="password" name="user[password]" placeholder="Create a password" id="password" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="button button-lime auth-submit">Create account <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+        <a class="auth-back" href="/">← Back to home</a>
+    </div>
+</section>

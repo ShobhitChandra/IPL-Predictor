@@ -1,0 +1,28 @@
+<% layout('layout/boilerplate') %>
+
+<section class="auth-page" aria-labelledby="auth-title">
+    <div class="auth-aside">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> IPL PREDICTOR</div>
+        <h1>Good to<br>have you<br><span>back.</span></h1>
+        <p>Sign in to continue to match analysis and model-generated score forecasts.</p>
+        <div class="auth-aside-note"><span>ML</span> The model analyses the innings. You review the forecast.</div>
+    </div>
+    <div class="auth-card">
+        <span class="auth-kicker">WELCOME BACK</span>
+        <h2 id="auth-title">Log in</h2>
+        <p class="auth-intro">Enter your account details to continue.</p>
+        <form action="/login" method="post" class="auth-form">
+            <div class="auth-field">
+                <label for="username">Username</label>
+                <input type="text" name="user[username]" placeholder="Your username" id="username" autocomplete="username" required>
+            </div>
+            <div class="auth-field">
+                <label for="password">Password</label>
+                <input type="password" name="user[password]" placeholder="Your password" id="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="button button-lime auth-submit">Log in <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="auth-switch">New to IPL Predictor? <a href="/signup">Create an account</a></p>
+        <a class="auth-back" href="/">← Back to home</a>
+    </div>
+</section>
